@@ -7,6 +7,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 WORK=$(pwd -W)
 GH="$HOME/AppData/Local/hermes/tools/gh/gh.exe"
+if [ -z "${GH_TOKEN:-}" ]; then
+  GH_TOKEN=$(GCM_INTERACTIVE=never bash -c "printf 'protocol=https
+host=github.com
+
+' | git credential fill" 2>/dev/null | sed -n 's/^password=//p')
+  export GH_TOKEN
+fi
 REPO="dapeng3369-jpg/jiaxing-kezhang"
 MSG="${1:-$(git log -1 --format=%s)}"
 
