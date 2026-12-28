@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 WORK=$(pwd -W)
-GH="/c/Program Files/GitHub CLI/gh.exe"
+GH="$HOME/AppData/Local/hermes/tools/gh/gh.exe"
 REPO="dapeng3369-jpg/jiaxing-kezhang"
 MSG="${1:-$(git log -1 --format=%s)}"
 
