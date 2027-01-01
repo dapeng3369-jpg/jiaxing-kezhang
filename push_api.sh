@@ -7,9 +7,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 WORK=$(pwd -W)
 GH="$HOME/AppData/Local/hermes/tools/gh/gh.exe"
-if [ ! -x "$GH" ]; then GH="/c/Program Files/GitHub CLI/gh.exe"; fi
-if [ ! -x "$GH" ]; then GH=$(command -v gh || true); fi
-[ -x "$GH" ] || { echo "gh not found (tried hermes tools, Program Files, PATH)" >&2; exit 5; }
 if [ -z "${GH_TOKEN:-}" ]; then
   GH_TOKEN=$(GCM_INTERACTIVE=never bash -c "printf 'protocol=https
 host=github.com
