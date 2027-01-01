@@ -7,6 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 WORK=$(pwd -W)
 GH="$HOME/AppData/Local/hermes/tools/gh/gh.exe"
+if [ ! -x "$GH" ]; then GH="/c/Program Files/GitHub CLI/gh.exe"; fi
+if [ ! -x "$GH" ]; then GH=$(command -v gh || true); fi
+[ -x "$GH" ] || { echo "gh not found (tried hermes tools, Program Files, PATH)" >&2; exit 5; }
 if [ -z "${GH_TOKEN:-}" ]; then
   GH_TOKEN=$(GCM_INTERACTIVE=never bash -c "printf 'protocol=https
 host=github.com
@@ -19,6 +22,11 @@ MSG="${1:-$(git log -1 --format=%s)}"
 
 BASE=$("$GH" api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
 echo "remote base=$BASE  local HEAD=$(git rev-parse HEAD)"
+# 安全闸：本地若不含远端最新提交，拒绝用本地树覆盖（防别的机器已发的动态被冲掉）
+if ! git merge-base --is-ancestor "$BASE" HEAD 2>/dev/null; then
+  echo "REFUSE: local HEAD 不包含远端 main($BASE)，先 pull --rebase 合并，不强制覆盖" >&2
+  exit 7
+fi
 
 ENTRIES=""
 while IFS=$'\t' read -r meta path; do

@@ -35,6 +35,15 @@ if $GIT diff --cached --quiet; then
   exit 0
 fi
 $GIT -c user.name="Hermes Bot" -c user.email="bot@local" commit -m "$MSG"
+# 防止覆盖别的机器已推送的动态：本地落后于 origin/main 时先 rebase，冲突就停手
+if $GIT fetch origin main --quiet 2>/dev/null && ! git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+  echo "origin/main ahead of local -> rebase before push"
+  if ! $GIT -c user.name="Hermes Bot" -c user.email="bot@local" pull --rebase --autostash origin main; then
+    git rebase --abort >/dev/null 2>&1
+    echo "rebase conflict -> abort, not force-pushing (merge manually)" >&2
+    exit 6
+  fi
+fi
 if $GIT push origin main; then
   echo "pushed: $MSG"
 else
